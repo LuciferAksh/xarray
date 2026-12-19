@@ -11282,16 +11282,46 @@ class Dataset(
         )
 
     def drop_attrs(self, *, deep: bool = True) -> Self:
-        """Remove all attributes from the Dataset and its variables.
+        """Return a Dataset with attributes removed.
 
         Parameters
         ----------
         deep : bool, default True
-            Removes attributes from all variables.
+            If True, also remove attributes from data variables and coordinates.
+            If False, remove only attributes on the Dataset itself.
 
         Returns
         -------
         Dataset
+
+        See Also
+        --------
+        DataArray.drop_attrs
+
+        Examples
+        --------
+        Keep variable metadata while clearing attributes on the Dataset.
+
+        >>> ds = xr.Dataset(
+        ...     {"temperature": ("x", [21, 23], {"units": "degC"})},
+        ...     coords={"x": ("x", [0, 10], {"units": "m"})},
+        ...     attrs={"source": "station A"},
+        ... )
+        >>> shallow = ds.drop_attrs(deep=False)
+        >>> shallow.attrs
+        {}
+        >>> shallow.temperature.attrs
+        {'units': 'degC'}
+        >>> shallow.x.attrs
+        {'units': 'm'}
+
+        Use the default to clear metadata on the variables and coordinates too.
+
+        >>> deep = ds.drop_attrs()
+        >>> deep.temperature.attrs, deep.x.attrs
+        ({}, {})
+        >>> ds.attrs
+        {'source': 'station A'}
         """
         # Remove attributes from the dataset
         self = self._replace(attrs={})
